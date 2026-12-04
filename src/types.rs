@@ -12,7 +12,7 @@ pub(crate) enum GameState {
 pub struct TemplateGame {
     pub(crate) state: GameState,
     pub(crate) chaos_mode: ChaosMode,
-    pub(crate) physics: PhysicsSystem,
+    pub(crate) physics: Option<PhysicsSystem>,
     /// Deforming spring-mass grid drawn under the scene's sprites. Built in
     /// `init()`, once the chaos mode is known (the grid color is themed).
     pub(crate) grid: Option<GridMesh>,
@@ -37,7 +37,7 @@ impl TemplateGame {
 impl Default for TemplateGame {
     fn default() -> Self {
         Self {
-            physics: PhysicsSystem::with_config(PhysicsConfig::top_down()),
+            physics: None,
             state: GameState::TitleScreen { selection: 0 },
             chaos_mode: ChaosMode::Normal,
             grid: None,

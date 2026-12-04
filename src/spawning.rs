@@ -34,17 +34,8 @@ pub(crate) fn spawn_scene(
 /// The physics the scene declares, built the way the editor's project host
 /// builds it for Play, so a scene that says `gravity: (0.0, -980.0)` falls on
 /// the desktop as it did in the browser.
-///
-/// A scene with no physics block is the one deliberate divergence: the
-/// playground runs no physics at all for it (no bodies, no collision events),
-/// while this game runs the top-down preset so the menu-and-grid shell still
-/// has a world to step. A collision script needs a declared block to behave
-/// the same in both.
-pub(crate) fn physics_for(settings: Option<&PhysicsSettings>) -> PhysicsSystem {
-    let config = match settings {
-        Some(settings) => PhysicsConfig::new(Vec2::new(settings.gravity.0, settings.gravity.1))
-            .with_scale(settings.pixels_per_meter),
-        None => PhysicsConfig::top_down(),
-    };
+pub(crate) fn physics_for(settings: &PhysicsSettings) -> PhysicsSystem {
+    let config = PhysicsConfig::new(Vec2::new(settings.gravity.0, settings.gravity.1))
+        .with_scale(settings.pixels_per_meter);
     PhysicsSystem::with_config(config)
 }
