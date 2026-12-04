@@ -69,7 +69,7 @@ impl Game for TemplateGame {
         let base_path = ctx.assets.base_path().to_string();
         match spawning::spawn_scene(ctx.world, ctx.assets, &base_path) {
             Ok(instance) => {
-                self.physics = spawning::physics_for(instance.physics.as_ref());
+                self.physics = instance.physics.as_ref().map(spawning::physics_for);
                 self.coin = instance.get_entity("Coin");
                 for warning in &instance.load_warnings {
                     log::warn!("scene loaded with a warning: {warning}");
