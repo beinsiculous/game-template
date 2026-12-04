@@ -92,6 +92,75 @@ fn either_keyboard_layout_moves_the_player_at_the_same_speed() {
     }
 }
 
+#[test]
+fn an_export_without_physics_runs_scripts_without_reporting_contacts() {
+    use engine_core::test_support::{GameHarness, InputEvent};
+    use std::fs;
+
+    let export = std::env::temp_dir().join(format!("template-without-physics-{}", std::process::id()));
+    for directory in ["scenes", "scripts", "sprites"] {
+        fs::create_dir_all(export.join(directory)).expect("export asset directory");
+    }
+    let mut scene = SceneLoader::load_from_file(scene_path()).expect("the scene parses");
+    scene.physics = None;
+    let exported_scene = export.join("scenes/export.scene.ron");
+    engine_core::save_scene_to_file(&scene, &exported_scene).expect("save the export without physics");
+    assert!(SceneLoader::load_from_file(&exported_scene)
+        .expect("the export parses")
+        .physics
+        .is_none());
+    for asset in ["scripts/player.rhai", "sprites/ball_8px.png"] {
+        fs::copy(std::path::Path::new(&asset_base()).join(asset), export.join(asset))
+            .expect("copy the template asset");
+    }
+    fs::write(
+        export.join("scripts/coin.rhai"),
+        r#"
+            fn update(me, view, params, cmd, dt) {
+                cmd.set_blackboard_int("updated", 1);
+                if view.has_collision_started(me, "Player") {
+                    cmd.set_blackboard_int("coins", 1);
+                }
+            }
+        "#,
+    )
+    .expect("write the collision probe");
+
+    let game = crate::TemplateGame {
+        state: crate::types::GameState::Playing,
+        ..Default::default()
+    };
+    let mut harness = GameHarness::new(game, crate::game_config(export.to_str().expect("export path")));
+    let (player, overlap) = harness.context(|game, context| {
+        let player = context
+            .world
+            .entity_ids()
+            .find(|entity| context.world.get::<Name>(*entity).is_some_and(|name| name.as_str() == "Player"))
+            .expect("the export has a Player");
+        let coin = game.coin.expect("the export has a Coin");
+        let overlap = context.world.get::<Transform2D>(coin).expect("Coin transform").position;
+        context
+            .world
+            .get_mut::<Transform2D>(player)
+            .expect("Player transform")
+            .position = overlap;
+        (player, overlap)
+    });
+    harness.steps(5, 1.0 / 60.0);
+    harness.step(1.0 / 60.0, &[InputEvent::KeyPressed(KeyCode::ArrowUp)]);
+    fs::remove_dir_all(export).expect("remove the test export");
+    harness.context(|_, context| {
+        assert!(context.scripts.errors().is_empty(), "{:?}", context.scripts.errors());
+    });
+
+    let world = harness.world();
+    assert_eq!(crate::gameplay::current_coins(world), 0);
+    let blackboard = world.resource::<Blackboard>().expect("script blackboard");
+    assert_eq!(blackboard.get("updated"), Some(&ScriptValue::I32(1)));
+    let moved = world.get::<Transform2D>(player).expect("Player transform").position;
+    assert_eq!(moved, overlap + Vec2::new(0.0, 5.0));
+}
+
 #[cfg(feature = "editor")]
 #[test]
 fn the_scene_instantiates_the_entities_the_readme_lists() {
@@ -139,7 +208,8 @@ fn ten_frames_of_the_runner_leave_the_player_in_bounds_and_the_scripts_quiet() {
     let mut runner = ScriptRunner::new();
     runner.reset(&mut world, &asset_base());
 
-    let mut physics = crate::spawning::physics_for(instance.physics.as_ref());
+    let settings = instance.physics.as_ref().expect("the shipped scene declares physics");
+    let mut physics = crate::spawning::physics_for(settings);
     // `InputHandler` is not in the prelude and the template depends on
     // `engine_core` alone; inference from the runner's signature names it.
     let input = Default::default();
@@ -194,7 +264,8 @@ fn a_player_sitting_on_the_coin_banks_it() {
     let mut runner = ScriptRunner::new();
     runner.reset(&mut world, &asset_base());
 
-    let mut physics = crate::spawning::physics_for(instance.physics.as_ref());
+    let settings = instance.physics.as_ref().expect("the shipped scene declares physics");
+    let mut physics = crate::spawning::physics_for(settings);
     let input = Default::default();
     let players = InputSettings::default();
     let delta_time = 1.0 / 60.0;
@@ -223,14 +294,12 @@ fn a_player_sitting_on_the_coin_banks_it() {
 
 /// An exported scene brings its own physics block, and the desktop must obey
 /// it as the playground does: a scene that declares gravity falls here too.
-/// The shipped scene declares a zero-gravity block, which is simulation-
-/// equivalent to the top-down preset, so the sims above would stay green if
-/// `init` kept a hard-coded preset; this test guards the helper, and the line
-/// in `init` that installs its result is covered only by running the game.
+/// The shipped scene declares zero gravity, so the movement and coin tests
+/// alone cannot tell whether the helper honors a different gravity setting.
 #[test]
 fn a_scene_that_declares_gravity_falls_on_the_desktop_too() {
     let declared = PhysicsSettings { gravity: (0.0, -980.0), pixels_per_meter: 100.0, timestep: 1.0 / 60.0 };
-    let mut physics = crate::spawning::physics_for(Some(&declared));
+    let mut physics = crate::spawning::physics_for(&declared);
     let mut world = World::new();
     let body = world.create_entity();
     world.add_component(&body, Transform2D::new(Vec2::ZERO)).expect("transform");
@@ -245,16 +314,4 @@ fn a_scene_that_declares_gravity_falls_on_the_desktop_too() {
 
     let fallen = world.get::<Transform2D>(body).expect("transform").position;
     assert!(fallen.y < -1.0, "a dynamic body under declared gravity fell: {fallen:?}");
-
-    // And with no block at all, the preset is top-down: nothing falls.
-    let mut still = crate::spawning::physics_for(None);
-    let mut world = World::new();
-    let body = world.create_entity();
-    world.add_component(&body, Transform2D::new(Vec2::ZERO)).expect("transform");
-    world.add_component(&body, RigidBody::new_dynamic()).expect("body");
-    for _ in 0..30 {
-        still.update(&mut world, 1.0 / 60.0);
-    }
-    let at_rest = world.get::<Transform2D>(body).expect("transform").position;
-    assert_eq!(at_rest, Vec2::ZERO);
 }

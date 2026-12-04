@@ -30,11 +30,11 @@ because nothing in the crate knows a scene's name or an entity's job.
 order. An export carries its own scene name, so a hard-coded `main.scene.ron` would crash
 at `init` on the very drop-in the README promises.
 
-**The runner is stepped by the game, around the game's own physics step.**
-`gameplay::update_playing` is `docs/SCRIPTING.md` § "Running scripts outside the editor"
-verbatim: `early_update` before `physics.update`, then `update` after it with the frame's
-drained collision events. Swap that order and a script reacts to last frame's contacts; skip
-it entirely and the scripts never run, silently.
+**The game steps the runner around the optional physics step.**
+`gameplay::update_playing` follows the engine's `docs/SCRIPTING.md` § "Running scripts outside
+the editor". A scene that declares physics steps it between `early_update` and `update`, so
+scripts receive the current frame's collision events. Without a physics block, both callbacks
+still run, using transform-only movement and an empty collision list.
 
 **Scripts own the state; Rust reads it.** The coin count lives on the engine's `Blackboard`
 under `"coins"`, written by `coin.rhai`. `gameplay::current_coins` reads it and treats an

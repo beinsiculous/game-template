@@ -22,17 +22,21 @@ impl TemplateGame {
             ctx.input,
             ctx.players,
             ctx.delta_time,
-            Some(&mut self.physics),
+            self.physics.as_mut(),
         );
-        self.physics.update(ctx.world, ctx.delta_time);
-        let collisions = self.physics.take_collision_events();
+        let collisions = if let Some(physics) = self.physics.as_mut() {
+            physics.update(ctx.world, ctx.delta_time);
+            physics.take_collision_events()
+        } else {
+            Vec::new()
+        };
         ctx.scripts.update(
             ctx.world,
             ctx.input,
             ctx.players,
             ctx.delta_time,
             &collisions,
-            Some(&mut self.physics),
+            self.physics.as_mut(),
         );
 
         self.react_to_coins(ctx);
