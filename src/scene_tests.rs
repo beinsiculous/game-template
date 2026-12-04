@@ -45,6 +45,53 @@ fn every_shipped_script_passes_the_engine_check() {
     assert_eq!(checked, 2, "player.rhai and coin.rhai are the shipped scripts");
 }
 
+#[test]
+fn either_keyboard_layout_moves_the_player_at_the_same_speed() {
+    use engine_core::test_support::{GameHarness, InputEvent};
+
+    let movement_keys: &[&[KeyCode]] = &[
+        &[KeyCode::KeyD, KeyCode::KeyW],
+        &[KeyCode::ArrowRight, KeyCode::ArrowUp],
+        &[
+            KeyCode::KeyD,
+            KeyCode::KeyW,
+            KeyCode::ArrowRight,
+            KeyCode::ArrowUp,
+        ],
+    ];
+    for &keys in movement_keys {
+        let game = crate::TemplateGame {
+            state: crate::types::GameState::Playing,
+            ..Default::default()
+        };
+        let mut harness = GameHarness::new(game, crate::game_config(&asset_base()));
+        harness.steps(2, 1.0 / 60.0);
+        let player = harness.context(|_, context| {
+            context
+                .world
+                .entities()
+                .into_iter()
+                .find(|entity| {
+                    context.world.get::<Name>(*entity).is_some_and(|name| name.as_str() == "Player")
+                })
+                .expect("the shipped scene has a Player")
+        });
+        let position = |world: &World| world.get::<Transform2D>(player).expect("Player transform").position;
+        let before = position(harness.world());
+        let events: Vec<_> = keys.iter().copied().map(InputEvent::KeyPressed).collect();
+        harness.step(1.0 / 60.0, &events);
+        harness.context(|_, context| {
+            assert!(context.scripts.errors().is_empty(), "{:?}", context.scripts.errors());
+        });
+
+        let movement = position(harness.world()) - before;
+        assert!(
+            movement.abs_diff_eq(Vec2::splat(5.0), 0.001),
+            "{keys:?} moved the Player by {movement:?}"
+        );
+    }
+}
+
 #[cfg(feature = "editor")]
 #[test]
 fn the_scene_instantiates_the_entities_the_readme_lists() {
