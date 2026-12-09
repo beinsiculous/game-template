@@ -83,7 +83,7 @@ impl TemplateGame {
             let style = self.menu_style();
             let panel = MenuPanel::new("Paused", Vec2::new(center_x, ctx.window_size.y / 2.0), 320.0, 1);
             let y = panel.begin(ctx.ui, &style);
-            panel.line(ctx.ui, y, "Escape resumes", &style);
+            panel.line(ctx.ui, y, "Arrows/WASD jam  ·  Escape resumes", &style);
         }
     }
 }

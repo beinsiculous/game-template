@@ -49,11 +49,14 @@ This repository is the same tree with a crate around it:
 ```
 project.ron         # the same manifest, so the clone and the archive match
 assets/
+├── ai/music/ai_template.{mid,mid.ron} # licensed fixture song and sidecar
 ├── scenes/main.scene.ron
 ├── scripts/{player,coin}.rhai
+├── soundfonts/sine.sf2                # licensed sine SoundFont for out-of-the-box playback
 ├── sprites/ball_8px.{png,sheet.ron}   # the Player and the Coin, tinted by the scene
 └── fonts/font.ttf
-src/                # the crate: menu, chaos modes, achievements, the coin count
+scripts/prepare_soundfont.sh           # FluidR3 GM subset wrapper over the engine's script
+src/                # the crate: menu, chaos modes, achievements, music, the coin count
 ```
 
 The images moved from `assets/images/` to `assets/sprites/`, each `.png` beside its
@@ -97,7 +100,9 @@ Rename, in this order:
 3. the four constants in `src/web_entry.rs` (two asset bases, the editor preferences slot,
    the two save keys),
 4. `project.ron`'s `slug` and `title`,
-5. the save file names in `src/main.rs`.
+5. the save file names in `src/main.rs`,
+6. `SONG_PATH`, `log_prefix`, and `telemetry_env` in `src/music.rs` (and the stem/presets in
+   `scripts/prepare_soundfont.sh` when replacing the sine fixture bank).
 
 The menu, the chaos modes, the achievements and the coin count are the template's **Rust**,
 and they are yours to replace: a foreign export's scripts run without any of them, because

@@ -17,9 +17,12 @@ mod drawing;
 mod effects;
 mod gameplay;
 mod menu;
+mod music;
 mod spawning;
 mod types;
 
+#[cfg(test)]
+mod music_tests;
 #[cfg(test)]
 mod scene_tests;
 
@@ -85,10 +88,12 @@ impl Game for TemplateGame {
         ctx.scripts.reset(ctx.world, &base_path);
 
         self.grid = Some(default_playfield_grid(&self.current_theme()));
+        self.music.start(ctx);
     }
 
     fn update(&mut self, ctx: &mut GameContext) {
         self.frame_count = self.frame_count.wrapping_add(1);
+        self.music.update(ctx);
 
         match self.state.clone() {
             GameState::TitleScreen { selection } => self.update_title_input(ctx, selection),
@@ -108,6 +113,7 @@ impl Game for TemplateGame {
             }
         }
 
+        self.music.follow_pause(ctx, self.state == GameState::Paused);
         self.draw_ui(ctx);
     }
 }
