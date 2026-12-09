@@ -41,8 +41,9 @@ impl TemplateGame {
 
         self.react_to_coins(ctx);
 
-        // Step and re-emit the grid after gameplay so it reacts to this
-        // frame's movement.
+        // Pulse and step the grid after gameplay so it reacts to this frame's
+        // movement and crossed beats.
+        self.music.pulse(ctx, self.grid.as_mut(), Vec2::ZERO);
         engine_core::grid::step_and_emit_grid(
             self.grid.as_mut(),
             ctx.world,
@@ -81,6 +82,7 @@ impl TemplateGame {
         self.coins_seen = coins;
 
         achievements::unlock_for_coins(ctx.achievements, coins);
+        self.music.coin(ctx, self.coin);
 
         let theme = self.current_theme();
         let position = self

@@ -58,6 +58,18 @@ that differs between them is the particle multiplier the engine's `ChaosTheme` c
 Giving each mode a meaning of its own is the README's first exercise — and the line where a
 template stops being a template.
 
+## Music
+
+`src/music.rs` wraps `engine_core::prelude::GameMusic`: it requests the fixture song
+(`assets/ai/music/ai_template.mid` + `.mid.ron` sidecar, backed by the generated sine bank
+`assets/soundfonts/sine.sf2`) at `init`, re-aims the slot via `restart` in `start_game`,
+triggers `"coin"` on the `Coin` entity's source when a coin is banked, jams `"menu"` on
+Up/Down moves while paused (`follow_pause`), pulses the grid on crossed bars/beats while
+playing, and emits telemetry every five seconds (`GAME_TEMPLATE_TELEMETRY=1` natively or
+`?telemetry=1` on the web). `scripts/prepare_soundfont.sh` wraps the engine's
+`scripts/prepare_game_soundfont.sh` with a 4 MiB cap for building a FluidR3 GM subset bank
+when replacing the sine fixture.
+
 ## What to keep when you fork this
 
 Rename the package, the config title, the four constants in `src/web_entry.rs`,
