@@ -24,6 +24,11 @@ pub(crate) fn achievements_panel(title: &str, window_size: Vec2) -> MenuPanel {
 }
 
 impl TemplateGame {
+    pub(crate) fn start_game(&mut self, ctx: &mut GameContext) {
+        self.state = GameState::Playing;
+        self.music.restart(ctx);
+    }
+
     pub(crate) fn update_title_input(&mut self, ctx: &mut GameContext, selection: u8) {
         let input = MenuInput::read(ctx.input);
         let mouse = title_panel("", ctx.window_size).mouse_select(ctx.input);
@@ -36,7 +41,7 @@ impl TemplateGame {
 
         if input.confirm || mouse.clicked.is_some() {
             match selection {
-                0 => self.state = GameState::Playing,
+                0 => self.start_game(ctx),
                 1 => self.state = GameState::ChaosSelect { selection: 0 },
                 2 => self.state = GameState::Achievements,
                 _ => ctx.request_exit(),

@@ -25,6 +25,7 @@ pub struct TemplateGame {
     /// Last coin total read off the blackboard. The scripts own the count;
     /// this is only what the Rust side has already reacted to.
     pub(crate) coins_seen: i32,
+    pub(crate) music: crate::music::Music,
 }
 
 impl TemplateGame {
@@ -45,6 +46,7 @@ impl Default for TemplateGame {
             coin: None,
             white_texture: 0,
             coins_seen: 0,
+            music: crate::music::Music::default(),
         }
     }
 }
