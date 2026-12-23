@@ -202,3 +202,15 @@ fn a_party_room_guest_cannot_steer_settings_the_host_has_open() {
     assert!(harness.draws_text("SETTINGS"), "still open");
     assert_eq!(preferences(&mut harness), before);
 }
+
+#[test]
+fn a_key_swapped_onto_player_two_is_dead_for_the_lone_player() {
+    let mut harness = in_a_match();
+    open_from_pause(&mut harness);
+    harness.rebind_in_settings("Move Left", KeyCode::ArrowLeft);
+    harness.tap(KeyCode::Escape);
+    harness.tap(KeyCode::Escape);
+
+    assert!(move_left_answers(&mut harness, KeyCode::ArrowLeft));
+    assert!(!move_left_answers(&mut harness, MOVE_LEFT_KEY), "the old key is gone");
+}

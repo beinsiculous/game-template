@@ -6,8 +6,8 @@
 // body's target for this frame is set by the time the step consumes it.
 fn early_update(me, view, params, cmd, dt) {
     // The solo Player uses both input slots so either keyboard layout can drive it.
-    let horizontal = max(min(view.move_x(0) + view.move_x(1), 1.0), -1.0);
-    let vertical = max(min(view.move_y(0) + view.move_y(1), 1.0), -1.0);
+    let horizontal = view.solo_move_x();
+    let vertical = view.solo_move_y();
     let x = me.position.x + horizontal * params.speed * dt;
     let y = me.position.y + vertical * params.speed * dt;
 
