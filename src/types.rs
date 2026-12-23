@@ -6,7 +6,6 @@ pub(crate) enum GameState {
     ChaosSelect { selection: u8 },
     Achievements,
     Playing,
-    Paused,
 }
 
 pub struct TemplateGame {
@@ -26,6 +25,10 @@ pub struct TemplateGame {
     /// this is only what the Rust side has already reacted to.
     pub(crate) coins_seen: i32,
     pub(crate) music: crate::music::Music,
+    /// The engine's pause menu, with the Settings menu in it. Only Playing pauses.
+    pub(crate) pause: PauseMenu,
+    /// The same Settings menu, opened from the title screen.
+    pub(crate) settings_menu: SettingsMenu,
 }
 
 impl TemplateGame {
@@ -47,6 +50,9 @@ impl Default for TemplateGame {
             white_texture: 0,
             coins_seen: 0,
             music: crate::music::Music::default(),
+            // No Restart or Quit to Title: the scripts own the scene, and nothing here resets it.
+            pause: PauseMenu::with_settings(crate::menu::settings_descriptor()).without_match_rows(),
+            settings_menu: SettingsMenu::new(crate::menu::settings_descriptor()),
         }
     }
 }

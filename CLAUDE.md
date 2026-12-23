@@ -64,14 +64,24 @@ template stops being a template.
 (`assets/ai/music/ai_template.mid` + `.mid.ron` sidecar, backed by the generated sine bank
 `assets/soundfonts/sine.sf2`) at `init`, re-aims the slot via `restart` in `start_game`,
 triggers `"coin"` on the `Coin` entity's source when a coin is banked, jams `"menu"` on
-Up/Down moves while paused (`follow_pause`), pulses the grid on crossed bars/beats while
+Up/Down moves on the pause menu (`follow_pause`, silent while Settings is open), pulses the grid on crossed bars/beats while
 playing, and emits telemetry every five seconds (`GAME_TEMPLATE_TELEMETRY=1` natively or
 `?telemetry=1` on the web). `scripts/prepare_soundfont.sh` wraps the engine's
 `scripts/prepare_game_soundfont.sh` with a 4 MiB cap for building a FluidR3 GM subset bank
 when replacing the sine fixture.
 
+## Settings and pause
+
+Escape opens the engine's `PauseMenu`, with the shared `SettingsMenu` in it; the title's Settings
+row opens the same menu. Both are built from `settings_descriptor()` in `menu.rs`, which names what
+each `GameAction` does: list the actions your scripts read. `main.rs` and the non-editor half of
+`web_entry.rs` name the studio slot and this game's own slot. The title row answers to this
+machine's devices only, never to a Party Room guest. A shake of your own multiplies by
+`ctx.settings.screen_shake_multiplier()`, as the beat's ripple in `music.rs` does.
+`settings_tests.rs` holds all of it.
+
 ## What to keep when you fork this
 
-Rename the package, the config title, the four constants in `src/web_entry.rs`,
+Rename the package, the config title, `SETTINGS_SLUG`, the four constants in `src/web_entry.rs`,
 `project.ron`'s slug and title, and the save file names. Keep the scene discovery and the
 runner block: those are what make the browser and the desktop the same game.

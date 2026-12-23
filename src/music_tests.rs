@@ -10,7 +10,7 @@ use engine_core::prelude::*;
 use engine_core::test_support::{GameHarness, InputEvent};
 
 use crate::music::SONG_PATH;
-use crate::types::{GameState, TemplateGame};
+use crate::types::TemplateGame;
 
 const FRAME: f32 = 1.0 / 60.0;
 const DRAINED: Duration = Duration::from_secs(3);
@@ -170,7 +170,7 @@ fn the_pause_state_jams_one_unit_per_move_and_nothing_on_open_or_resume() {
         FRAME,
         &[InputEvent::KeyReleased(KeyCode::Escape), InputEvent::KeyReleased(KeyCode::KeyW)],
     );
-    assert_eq!(harness.game().state, GameState::Paused);
+    assert!(harness.game().pause.is_active());
     assert_eq!(jams(&harness), 0, "the opening frame jams nothing");
 
     let (_, _, accepted_before, _) = conductor_snapshot(&harness);
@@ -185,7 +185,7 @@ fn the_pause_state_jams_one_unit_per_move_and_nothing_on_open_or_resume() {
     });
 
     press_and_release(&mut harness, KeyCode::Escape);
-    assert_eq!(harness.game().state, GameState::Playing);
+    assert!(!harness.game().pause.is_active());
     assert_eq!(jams(&harness), 1, "resuming jams nothing");
 
     harness.step(
@@ -196,7 +196,7 @@ fn the_pause_state_jams_one_unit_per_move_and_nothing_on_open_or_resume() {
         FRAME,
         &[InputEvent::KeyReleased(KeyCode::Escape), InputEvent::KeyReleased(KeyCode::KeyS)],
     );
-    assert_eq!(harness.game().state, GameState::Paused);
+    assert!(harness.game().pause.is_active());
     assert_eq!(jams(&harness), 1, "re-entering pause jams nothing on the opening frame");
 }
 
@@ -208,7 +208,7 @@ fn a_beat_ripples_the_grid_while_playing_and_never_while_paused() {
     });
 
     press_and_release(&mut harness, KeyCode::Escape);
-    assert_eq!(harness.game().state, GameState::Paused);
+    assert!(harness.game().pause.is_active());
     let pulsed_at_pause = harness.game().music.game.pulsed();
     let beat_at_pause = beats_into_song(&harness);
 
@@ -220,6 +220,16 @@ fn a_beat_ripples_the_grid_while_playing_and_never_while_paused() {
         );
         beats_into_song(candidate) >= beat_at_pause + 2
     });
+}
+
+#[test]
+fn screen_shake_off_leaves_the_grid_unrippled_on_a_beat() {
+    let mut harness = playing_harness();
+    harness.context(|_, ctx| ctx.settings.set_screen_shake(ScreenShakeLevel::Off));
+    let still = harness.game().grid.as_ref().expect("init builds the grid").total_energy();
+    poll(&mut harness, DRAINED, "a beat with the shake off", |candidate| candidate.game().music.game.pulsed() > 0);
+    let pulsed = harness.game().grid.as_ref().expect("the grid").total_energy();
+    assert!((pulsed - still).abs() < 1e-3, "energy went from {still} to {pulsed}");
 }
 
 #[cfg(unix)]
@@ -267,7 +277,7 @@ fn without_its_bank_the_game_runs_silent_and_counts_refused_triggers() {
 
     let refused_before = harness.sound_sources().refused_triggers();
     press_and_release(&mut harness, KeyCode::Escape);
-    assert_eq!(harness.game().state, GameState::Paused);
+    assert!(harness.game().pause.is_active());
     harness.step(FRAME, &[InputEvent::KeyPressed(KeyCode::KeyS)]);
     assert_eq!(harness.game().music.triggered, ["menu"]);
     harness.step(FRAME, &[InputEvent::KeyReleased(KeyCode::KeyS)]);

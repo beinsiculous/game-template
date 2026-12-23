@@ -25,6 +25,8 @@ mod types;
 mod music_tests;
 #[cfg(test)]
 mod scene_tests;
+#[cfg(test)]
+mod settings_tests;
 
 #[cfg(target_arch = "wasm32")]
 mod web_entry;
@@ -35,6 +37,10 @@ use constants::*;
 use types::*;
 
 pub use types::TemplateGame;
+
+/// Names this game's own settings slot, natively and on the web. Two games under one slug
+/// would share each other's volume and visual overrides, so a fork renames it.
+pub const SETTINGS_SLUG: &str = "game-template";
 
 /// The shared `GameConfig` for every target. Entry points add their own
 /// platform extras on top (native: save paths anchored to the game dir; web:
@@ -99,21 +105,19 @@ impl Game for TemplateGame {
             GameState::TitleScreen { selection } => self.update_title_input(ctx, selection),
             GameState::ChaosSelect { selection } => self.update_chaos_input(ctx, selection),
             GameState::Achievements => self.update_achievements_input(ctx),
-            GameState::Paused => {
-                self.update_paused_input(ctx);
-                self.update_paused(ctx);
-            }
             GameState::Playing => {
-                if MenuInput::read(ctx.input).back {
-                    self.state = GameState::Paused;
-                    self.update_paused(ctx);
-                } else {
-                    self.update_playing(ctx);
+                let action = self.pause.update_with_settings(ctx);
+                ctx.time_scale = self.pause.time_scale();
+                match action {
+                    PauseAction::Idle if !self.pause.is_active() => self.update_playing(ctx),
+                    PauseAction::ExitGame => ctx.request_exit(),
+                    // Paused, or the frame that resumed: its keypress must not reach the scripts.
+                    _ => self.update_paused(ctx),
                 }
             }
         }
 
-        self.music.follow_pause(ctx, self.state == GameState::Paused);
+        self.music.follow_pause(ctx, self.pause.is_active() && !self.pause.settings_open());
         self.draw_ui(ctx);
     }
 }

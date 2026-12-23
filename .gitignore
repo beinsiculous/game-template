@@ -9,3 +9,6 @@
 review/*
 !review/.gitkeep
 /dist
+
+# A Fort Knight slab is a real household's schedule; no repository holds one.
+*.xlsx

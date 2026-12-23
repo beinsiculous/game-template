@@ -1,4 +1,4 @@
-use game_template::{game_config, TemplateGame};
+use game_template::{game_config, TemplateGame, SETTINGS_SLUG};
 
 fn main() {
     // Anchor assets and saves to the game's directory so launching from any
@@ -8,7 +8,9 @@ fn main() {
         .with_achievement_save_path(
             root.join("saves/game_template_achievements.json").to_string_lossy(),
         )
-        .with_input_settings_path(root.join("saves/input_settings.json").to_string_lossy());
+        .with_input_settings_path(root.join("saves/input_settings.json").to_string_lossy())
+        .with_default_studio_settings()
+        .with_default_game_settings(SETTINGS_SLUG);
 
     // With `--features editor` the game runs inside the scene editor
     // (hierarchy, inspector, gizmos, play/pause/stop, collider overlay);

@@ -78,7 +78,9 @@ pub fn start() {
 fn run_configured_game() -> Result<(), engine_core::EngineError> {
     let config = crate::game_config(ASSET_BASE)
         .with_achievement_save_path("beinsiculous.games.game-template.achievements")
-        .with_input_settings_path("beinsiculous.games.game-template.input");
+        .with_input_settings_path("beinsiculous.games.game-template.input")
+        .with_default_studio_settings()
+        .with_default_game_settings(crate::SETTINGS_SLUG);
     run_game(crate::TemplateGame::default(), config)
 }
 
