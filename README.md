@@ -96,7 +96,7 @@ Nothing here names a scene file: the crate loads whichever `.ron` sorts first un
 Rename, in this order:
 
 1. `Cargo.toml`'s package name,
-2. `game_config`'s title in `src/lib.rs`,
+2. `game_config`'s title and `SETTINGS_SLUG` in `src/lib.rs`,
 3. the four constants in `src/web_entry.rs` (two asset bases, the editor preferences slot,
    the two save keys),
 4. `project.ron`'s `slug` and `title`,

@@ -85,7 +85,7 @@ impl Music {
         if let Some(grid) = grid {
             grid.apply_impulse(&GridImpulse::Radial {
                 position: anchor,
-                strength,
+                strength: strength * ctx.settings.screen_shake_multiplier(),
                 radius: BEAT_PULSE_RADIUS,
                 attractive: false,
             });

@@ -28,6 +28,9 @@ impl TemplateGame {
             y = panel.item(ctx.ui, y, item, row as u8 == selection, &style);
         }
         panel.hint(ctx.ui, "Arrows/WASD move  ·  Enter confirms", &style);
+        if self.settings_menu.is_open() {
+            self.settings_menu.draw_in_context(ctx, &style);
+        }
     }
 
     fn draw_chaos(&self, ctx: &mut GameContext, selection: u8) {
@@ -79,11 +82,12 @@ impl TemplateGame {
             );
         }
 
-        if self.state == GameState::Paused {
-            let style = self.menu_style();
-            let panel = MenuPanel::new("Paused", Vec2::new(center_x, ctx.window_size.y / 2.0), 320.0, 1);
-            let y = panel.begin(ctx.ui, &style);
-            panel.line(ctx.ui, y, "Arrows/WASD jam  ·  Escape resumes", &style);
+        if self.pause.is_active() {
+            let labels = PauseMenuLabels {
+                hint: "Arrows/WASD jam  ·  Escape resumes",
+                ..PauseMenuLabels::default()
+            };
+            self.pause.draw_labeled_with_settings(ctx, &self.menu_style(), &labels);
         }
     }
 }
