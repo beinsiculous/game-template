@@ -58,6 +58,15 @@ that differs between them is the particle multiplier the engine's `ChaosTheme` c
 Giving each mode a meaning of its own is the README's first exercise — and the line where a
 template stops being a template.
 
+## Touch
+
+`with_touch_controls` in `lib.rs` is the whole declaration: a layout and the names of its buttons,
+which press the `GameAction`s the game already reads. The engine draws them, keeps the picture
+whole beside them, and turns a tap into a click. Three habits keep the rest right: menus take
+`ctx.touch.menu_scale` (`MenuPanel::scaled`, `title_layout`), text that names a key goes through
+`ctx.touch.wording` or `ctx.touch.label`, and `src/touch_tests.rs` plays a match by touch, on a
+phone held each way. `insiculous_2d/docs/MOBILE.md` has the rest, native apps included.
+
 ## Music
 
 `src/music.rs` wraps `engine_core::prelude::GameMusic`: it requests the fixture song

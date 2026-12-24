@@ -20,6 +20,8 @@ mod menu;
 mod music;
 mod spawning;
 mod types;
+#[cfg(test)]
+mod touch_tests;
 
 #[cfg(test)]
 mod music_tests;
@@ -56,6 +58,10 @@ pub fn game_config(asset_base: &str) -> GameConfig {
         .with_clear_color(0.0, 0.0, 0.0, 1.0)
         .with_fps(60)
         .with_asset_base_path(asset_base)
+        .with_touch_controls(
+            TouchControls::new(TouchLayout::DpadAction)
+                .with_button(GameAction::Action1, "Select"),
+        )
 }
 
 impl Game for TemplateGame {

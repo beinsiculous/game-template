@@ -22,12 +22,12 @@ impl TemplateGame {
 
     fn draw_title(&self, ctx: &mut GameContext, selection: u8) {
         let style = self.menu_style();
-        let panel = title_panel("Game Template", ctx.window_size);
+        let panel = title_panel("Game Template", ctx.window_size, ctx.touch.menu_scale());
         let mut y = panel.begin(ctx.ui, &style);
         for (row, item) in TITLE_ITEMS.iter().enumerate() {
             y = panel.item(ctx.ui, y, item, row as u8 == selection, &style);
         }
-        panel.hint(ctx.ui, "Arrows/WASD move  ·  Enter confirms", &style);
+        panel.hint(ctx.ui, ctx.touch.wording("Arrows/WASD move  ·  Enter confirms", ""), &style);
         if self.settings_menu.is_open() {
             self.settings_menu.draw_in_context(ctx, &style);
         }
@@ -35,12 +35,12 @@ impl TemplateGame {
 
     fn draw_chaos(&self, ctx: &mut GameContext, selection: u8) {
         let style = self.menu_style();
-        let panel = chaos_panel("Chaos Mode", ctx.window_size);
+        let panel = chaos_panel("Chaos Mode", ctx.window_size, ctx.touch.menu_scale());
         let mut y = panel.begin(ctx.ui, &style);
         for (row, mode) in ChaosMode::ALL.iter().enumerate() {
             y = panel.item(ctx.ui, y, mode.label(), row as u8 == selection, &style);
         }
-        panel.hint(ctx.ui, "Escape goes back", &style);
+        panel.hint(ctx.ui, ctx.touch.wording("Escape goes back", "Menu goes back"), &style);
     }
 
     fn draw_achievements(&self, ctx: &mut GameContext) {
@@ -56,7 +56,7 @@ impl TemplateGame {
                 y = panel.line(ctx.ui, y, &row, &style);
             }
         }
-        panel.hint(ctx.ui, "Escape goes back", &style);
+        panel.hint(ctx.ui, ctx.touch.wording("Escape goes back", "Menu goes back"), &style);
     }
 
     fn draw_status(&self, ctx: &mut GameContext) {

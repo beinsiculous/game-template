@@ -11,12 +11,12 @@ pub(crate) const TITLE_ITEMS: &[&str] = &["Play", "Chaos Mode", "Achievements", 
 
 /// Panel layouts shared by the input half (mouse hit-testing here) and the
 /// drawing half — the geometry must match or clicks land beside the rows.
-pub(crate) fn title_panel(title: &str, window_size: Vec2) -> MenuPanel {
-    MenuPanel::new(title, window_size / 2.0, 360.0, TITLE_ITEMS.len())
+pub(crate) fn title_panel(title: &str, window_size: Vec2, menu_scale: f32) -> MenuPanel {
+    MenuPanel::new(title, window_size / 2.0, 360.0, TITLE_ITEMS.len()).scaled(menu_scale)
 }
 
-pub(crate) fn chaos_panel(title: &str, window_size: Vec2) -> MenuPanel {
-    MenuPanel::new(title, window_size / 2.0, 400.0, ChaosMode::ALL.len())
+pub(crate) fn chaos_panel(title: &str, window_size: Vec2, menu_scale: f32) -> MenuPanel {
+    MenuPanel::new(title, window_size / 2.0, 400.0, ChaosMode::ALL.len()).scaled(menu_scale)
 }
 
 pub(crate) fn achievements_panel(title: &str, window_size: Vec2) -> MenuPanel {
@@ -47,7 +47,7 @@ impl TemplateGame {
             return;
         }
         let input = MenuInput::read(ctx.input);
-        let mouse = title_panel("", ctx.window_size).mouse_select(ctx.input);
+        let mouse = title_panel("", ctx.window_size, ctx.touch.menu_scale()).mouse_select(ctx.input);
         let selection = mouse.hovered.unwrap_or(selection);
         let mut selection = input.navigate(selection, TITLE_ITEMS.len() as u8);
         if let Some(row) = mouse.clicked {
@@ -76,7 +76,7 @@ impl TemplateGame {
 
     pub(crate) fn update_chaos_input(&mut self, ctx: &mut GameContext, selection: u8) {
         let input = MenuInput::read(ctx.input);
-        let mouse = chaos_panel("", ctx.window_size).mouse_select(ctx.input);
+        let mouse = chaos_panel("", ctx.window_size, ctx.touch.menu_scale()).mouse_select(ctx.input);
         let count = ChaosMode::ALL.len() as u8;
         let selection = mouse.hovered.unwrap_or(selection);
         let mut selection = input.navigate(selection, count);

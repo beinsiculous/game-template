@@ -33,6 +33,9 @@ scripts/build_wasm.sh ../games/<your-game> <slug> --kind games
 scripts/build_wasm.sh ../games/<your-game> <slug> --kind editor
 ```
 
+On a phone's browser the controls are on the screen: a direction pad and Select, beside Menu.
+`game_config` in `src/lib.rs` names the layout and the buttons (`with_touch_controls`).
+
 ## The layout
 
 An exported project is a zip in this shape:
